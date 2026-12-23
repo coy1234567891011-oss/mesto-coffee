@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesto Coffee & Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #F4EFEA;
+            --bg-card: #FAF7F4;
+            --bg-dark: #3B2F2F;
+            --accent: #D48C70;
+            --text-dark: #2B2320;
+            --text-light: #FFFFFF;
+            --text-muted: #7A6F6B;
+            --font-heading: 'Oswald', sans-serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-body);
+            background-color: #E5DED7;
+            color: var(--text-dark);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .page-wrapper {
+            max-width: 1100px;
+            margin: 30px auto;
+            background-color: var(--bg-main);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: var(--font-heading);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-body);
+        }
+        .btn:hover { background-color: var(--accent); }
+
+        /* --- ШАПКА --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 50px;
+            font-size: 13px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            background: var(--bg-card);
+            padding: 10px 25px;
+            border-radius: 50px;
+        }
+        .nav-links a:hover { color: var(--accent); }
+        .logo {
+            font-size: 26px;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--bg-card);
+            padding: 10px 25px;
+            border-radius: 50px;
+        }
+
+        /* --- HERO --- */
+        .hero {
+            background-color: var(--bg-main);
+            padding: 20px 50px 60px;
+            text-align: center;
+            position: relative;
+        }
+        .hero-title {
+            font-size: 42px;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+        .hero-title span {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 2px;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr;
+            align-items: center;
+            gap: 30px;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .hero-img-side {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .hero-center { position: relative; }
+        .hero-img-main {
+            width: 240px;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 8px solid #fff;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .discount-badge {
+            position: absolute;
+            right: -20px;
+            bottom: 20px;
+            font-family: var(--font-heading);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--accent);
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.2;
+            transform: rotate(-10deg);
+        }
+        .discount-badge strong {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        /* --- О КОФЕЙНЕ --- */
+        .about {
+            background-color: var(--bg-card);
+            padding: 70px 50px;
+            border-radius: 30px;
+            margin: 0 20px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+        .section-title span { color: var(--accent); }
+
+        .slider-container {
+            position: relative;
+            max-width: 650px;
+            margin: 0 auto 50px;
+        }
+        .slider-img {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .slider-btn:hover { background: var(--accent); color: #fff; }
+        .prev-btn { left: -20px; }
+        .next-btn { right: -20px; background: var(--bg-dark); color: #fff; }
+
+        .about-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .about-card {
+            background: var(--bg-main);
+            padding: 25px 30px;
+            border-radius: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .about-card-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--accent);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+
+        /* --- МЕНЮ --- */
+        .menu {
+            background-color: var(--bg-main);
+            padding: 70px 50px;
+            margin-top: 20px;
+        }
+
+        .menu-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 35px;
+        }
+        .menu-item {
+            background: #fff;
+            padding: 12px 28px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: var(--font-body);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+            color: var(--text-dark);
+        }
+        .menu-item:hover { transform: translateY(-3px); }
+        .menu-item.active {
+            background: var(--bg-dark);
+            color: #fff;
+        }
+        .menu-item span { font-size: 18px; }
+
+        .menu-list-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 20px;
+            max-width: 950px;
+            margin: 0 auto 30px;
+        }
+        .menu-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+            transition: 0.3s;
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+        .menu-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .menu-card h4 {
+            font-size: 15px;
+            font-family: var(--font-body);
+            text-transform: none;
+            letter-spacing: 0;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .menu-card span {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .menu-footer { text-align: center; }
+        .menu-more {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        /* --- КОНТАКТЫ --- */
+        .footer {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 60px 50px 30px;
+            border-radius: 30px 30px 0 0;
+            margin: 0 20px;
+        }
+        .footer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 20px;
+        }
+        .footer-header h2 {
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+        .footer-logo {
+            font-size: 28px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 3px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .contact-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .contact-card {
+            background: #fff;
+            color: var(--text-dark);
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 13px;
+        }
+        .contact-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .contact-card.phone-card {
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 12px 25px;
+        }
+        .map-container {
+            border-radius: 20px;
+            overflow: hidden;
+            height: 230px;
+            background: #ddd;
+        }
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .footer-bottom {
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            margin-top: 20px;
+        }
+
+        /* --- АДАПТИВНОСТЬ --- */
+        @media (max-width: 900px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+            .nav-links {
+                order: 1;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .header-right {
+                order: 2;
+                flex-direction: column;
+                gap: 6px;
+                text-align: center;
+                padding: 12px 20px;
+            }
+            .logo {
+                order: 3;
+            }
+            .hero-grid { grid-template-columns: 1fr; }
+            .hero-img-side { display: none; }
+            .about-cards, .footer-grid { grid-template-columns: 1fr; }
+            .page-wrapper { margin: 0; border-radius: 0; }
+            .about, .footer { margin: 0; border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+    <!-- ШАПКА -->
+    <header>
+        <nav class="nav-links">
+            <a href="#about">О кофейне</a>
+            <a href="#menu">Наше меню</a>
+            <a href="#contacts">Контакты</a>
+        </nav>
+        <div class="logo">mésto</div>
+        <div class="header-right">
+            <a href="tel:+79016976057"><strong>+7 (901) 697-60-57</strong></a>
+            <span>г. Иваново, ул. 8 Марта, 32б</span>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1 class="hero-title"><span>MESTO</span> COFFEE & SHOP</h1>
+
+        <div class="hero-grid">
+            <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=500&q=80" alt="Завтрак" class="hero-img-side">
+            <div class="hero-center">
+                <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80" alt="Кофе с сердечком" class="hero-img-main">
+                <div class="discount-badge">
+                    Скидка <strong>50%</strong><br>на капучино
+                </div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=500&q=80" alt="Сырники" class="hero-img-side">
+        </div>
+    </section>
+
+    <!-- О КОФЕЙНЕ -->
+    <section class="about" id="about">
+        <h2 class="section-title">О КОФЕЙНЕ <span>MESTO</span></h2>
+
+        <div class="slider-container">
+            <button class="slider-btn prev-btn" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80" alt="Интерьер кофейни" class="slider-img" id="sliderImg">
+            <button class="slider-btn next-btn" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+        <div class="about-cards">
+            <div class="about-card">
+                <div class="about-card-icon"><i class="fa-solid fa-mug-saucer"></i></div>
+                <p>Кофейня Mesto coffee & shop расположена в центре города. Наша уютная кофейня ждёт вас с ароматным завтраком и чашкой бодрящего кофе. Вы можете прогуляться по улочкам Иваново, а также посетить торговый центр «Серебряный город».</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon"><i class="fa-solid fa-bicycle"></i></div>
+                <p>Кофейня Mesto coffee & shop была открыта 4 года назад. Наша специализация — кофе с доставкой, а также завтраки. Если вы хотите начать день правильно, начните его вместе с нами. В нашем меню всегда свежие вафли, панкейки и сырники из лучших продуктов.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- МЕНЮ -->
+    <section class="menu" id="menu">
+        <h2 class="section-title">НАШЕ <span>МЕНЮ</span></h2>
+
+        <div class="menu-categories">
+            <button class="menu-item active" data-cat="breakfast"><span>🍳</span> Завтраки</button>
+            <button class="menu-item" data-cat="snacks"><span>🥗</span> Перекусы</button>
+            <button class="menu-item" data-cat="desserts"><span>🍰</span> Десерты</button>
+            <button class="menu-item" data-cat="coffee"><span>☕</span> Кофе</button>
+        </div>
+
+        <div class="menu-list-grid" id="menuList"></div>
+
+        <div class="menu-footer">
+            <p class="menu-more">И другие вкусности</p>
+            <button class="btn" id="downloadMenuBtn" style="font-size: 12px; padding: 10px 22px;">
+                Скачать полное меню (pdf) <i class="fa-solid fa-download"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <footer class="footer" id="contacts">
+        <div class="footer-header">
+            <h2>КОНТАКТЫ</h2>
+            <div class="footer-logo">mésto</div>
+        </div>
+
+        <div class="footer-grid">
+            <div class="contact-cards">
+                <div class="contact-card">
+                    <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+                    <div><strong>г. Иваново, ул. 8 Марта, 32б</strong></div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon"><i class="fa-regular fa-clock"></i></div>
+                    <div>
+                        <div>пн-пт 09:00–22:00</div>
+                        <div>сб-вс 10:00–22:00</div>
+                    </div>
+                </div>
+                <div class="contact-card phone-card">
+                    <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+                    <a href="tel:+79016976057">+7 (901) 697-60-57</a>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2424.874781154321!2d40.97324531598139!3d56.99954898055796!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46b5446f0b6b3d7d%3A0x6b8c4f6c8e8b4f6c!2sIvanovo!5e0!3m2!1sru!2sru!4v1620000000000!5m2!1sru!2sru" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>2026 © Все права защищены | Создание сайта - IT-концепт</p>
+        </div>
+    </footer>
+</div>
+
+<script>
+    /* --- СЛАЙДЕР --- */
+    const images = [
+        "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80",
+        "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=80",
+        "https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1000&q=80"
+    ];
+    let currentIndex = 0;
+    const sliderImg = document.getElementById('sliderImg');
+
+    function changeSlide(direction) {
+        currentIndex += direction;
+        if (currentIndex >= images.length) currentIndex = 0;
+        if (currentIndex < 0) currentIndex = images.length - 1;
+        sliderImg.src = images[currentIndex];
+    }
+
+    /* --- МЕНЮ --- */
+    const menuData = {
+        breakfast: [
+            { name: "Сырники со сметаной", price: "290 ₽", img: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=500&q=80" },
+            { name: "Авокадо-тост с яйцом", price: "350 ₽", img: "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=500&q=80" },
+            { name: "Овсяная каша с ягодами", price: "240 ₽", img: "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=500&q=80" },
+            { name: "Вафли с ягодами", price: "310 ₽", img: "https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=500&q=80" },
+        ],
+        snacks: [
+            { name: "Круассан с лососем", price: "320 ₽", img: "https://images.unsplash.com/photo-1623334044303-241021148842?auto=format&fit=crop&w=500&q=80" },
+            { name: "Клаб-сэндвич", price: "280 ₽", img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=500&q=80" },
+            { name: "Салат с курицей", price: "330 ₽", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80" },
+        ],
+        desserts: [
+            { name: "Чизкейк Нью-Йорк", price: "280 ₽", img: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80" },
+            { name: "Тирамису", price: "290 ₽", img: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=500&q=80" },
+            { name: "Брауни", price: "220 ₽", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=500&q=80" },
+        ],
+        coffee: [
+            { name: "Капучино", price: "190 ₽", img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=500&q=80" },
+            { name: "Латте", price: "210 ₽", img: "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=500&q=80" },
+            { name: "Американо", price: "150 ₽", img: "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=500&q=80" },
+            { name: "Раф", price: "230 ₽", img: "https://images.unsplash.com/photo-1593443320739-77f74939d0da?auto=format&fit=crop&w=500&q=80" },
+        ]
+    };
+
+    function renderMenu(cat) {
+        const container = document.getElementById('menuList');
+        container.innerHTML = menuData[cat].map(item => `
+            <div class="menu-card">
+                <img src="${item.img}" alt="${item.name}">
+                <h4>${item.name}</h4>
+                <span>${item.price}</span>
+            </div>
+        `).join('');
+    }
+
+    document.querySelectorAll('.menu-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMenu(btn.dataset.cat);
+        });
+    });
+
+    renderMenu('breakfast');
+
+    /* --- ГЕНЕРАЦИЯ PDF-МЕНЮ --- */
+    document.getElementById('downloadMenuBtn').addEventListener('click', () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 18;
+        let y = 22;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        doc.text('MESTO COFFEE & SHOP', pageWidth / 2, y, { align: 'center' });
+        y += 8;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(12);
+        doc.setTextColor(120);
+        doc.text('Меню', pageWidth / 2, y, { align: 'center' });
+        doc.setTextColor(0);
+        y += 12;
+
+        const categories = [
+            { key: 'breakfast', title: 'Завтраки' },
+            { key: 'snacks', title: 'Перекусы' },
+            { key: 'desserts', title: 'Десерты' },
+            { key: 'coffee', title: 'Кофе' }
+        ];
+
+        categories.forEach(cat => {
+            if (y > pageHeight - 35) {
+                doc.addPage();
+                y = 20;
+            }
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.text(cat.title, margin, y);
+            y += 2;
+            doc.setLineWidth(0.3);
+            doc.line(margin, y, pageWidth - margin, y);
+            y += 7;
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(12);
+
+            menuData[cat.key].forEach(item => {
+                if (y > pageHeight - 20) {
+                    doc.addPage();
+                    y = 20;
+                }
+                const price = item.price.replace('₽', 'руб.');
+                doc.text(item.name, margin, y);
+                doc.text(price, pageWidth - margin, y, { align: 'right' });
+                y += 7;
+            });
+
+            y += 6;
+        });
+
+        doc.setFontSize(10);
+        doc.setTextColor(140);
+        doc.text(
+            'г. Иваново, ул. 8 Марта, 32б  •  +7 (901) 697-60-57',
+            pageWidth / 2,
+            pageHeight - 12,
+            { align: 'center' }
+        );
+
+        doc.save('mesto-menu.pdf');
+    });
+</script>
+</body>
+</html>
